@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corrida das Frutas</title>
+<meta name="claude:search" content="Jogo de corrida de frutas para testar uma live interativa. Botões simulam Rosa Branca, curtidas e presentes; carrinhos de fruta avançam numa pista e um pódio mostra o campeão. Visual de feira, colorido, em pé para celular.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--fundo:#2f8f4e;--pista:#c9713d;--faixa:#b86232;--tinta:#2a1608;--papel:#fff6df;--sol:#ffd23f;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--fundo);color:var(--tinta);font:700 14px Nunito,sans-serif;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;color:var(--papel)}
+h1{font:400 24px "Lilita One",sans-serif}
+#tempo{font:400 24px "Lilita One",sans-serif;color:var(--sol)}
+#aviso{background:var(--papel);text-align:center;padding:6px 10px;min-height:32px}
+main{flex:1;position:relative;background:#4a4f57;border-block:12px solid;border-image:repeating-linear-gradient(90deg,#e8384f 0 20px,#fff 20px 40px) 12;display:flex;flex-direction:column;min-height:0}
+.raia{flex:1;position:relative;border-bottom:2px dashed var(--papel);min-height:0}
+.raia:nth-child(even){background:#555b64}
+.raia:last-of-type{border-bottom:0}
+.raia::before{content:'';position:absolute;top:0;bottom:0;left:62px;width:4px;background:#fff}
+.raia em{position:absolute;left:68px;top:50%;transform:translateY(-50%);font:400 26px 'Lilita One',sans-serif;font-style:normal;color:#ffffff40}
+.correndo .raia{background-image:linear-gradient(90deg,#ffffff22 50%,#0000 0);background-size:48px 3px;background-repeat:repeat-x;background-position:0 85%;animation:asfalto .5s linear infinite}
+@keyframes asfalto{to{background-position:-48px 85%}}
+.bandeira{position:absolute;right:2px;top:-4px;font-size:24px;z-index:1}
+.chegada{position:absolute;top:0;bottom:0;right:8px;width:21px;background:repeating-conic-gradient(#fff 0 25%,var(--tinta) 0 50%) 0 0/14px 14px}
+.corredor{position:absolute;top:50%;transform:translateY(-50%);left:4px;transition:left .3s;display:flex;flex-direction:column;align-items:flex-start;width:56px}
+.corredor b{position:relative;width:56px;height:38px;animation:pula .35s ease-in-out infinite alternate}
+.corredor b i{position:absolute;left:13px;top:-5px;font-style:normal;font-size:24px}
+.corredor svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.roda{animation:gira .5s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pula{to{transform:translateY(-3px)}}
+@keyframes gira{to{transform:rotate(360deg)}}
+.turbo b::before{content:'🔥💨';position:absolute;right:100%;top:12px;font-size:16px;white-space:nowrap}
+.tonto b{animation:treme .15s linear infinite}
+@keyframes treme{50%{transform:rotate(9deg)}}
+.novo b{animation:chega .6s ease-out}
+@keyframes chega{from{transform:translateX(-70px) scale(1.6)}}
+.confete{position:absolute;top:-20px;animation:cai 2.5s linear infinite}
+@keyframes cai{to{top:100%;transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.corredor span{font-size:11px;background:var(--papel);border-radius:6px;padding:0 5px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.tonto b{filter:grayscale(1)}
+#podio{z-index:5;overflow:hidden;position:absolute;inset:0;background:#2a1608e6;color:var(--papel);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:20px;text-align:center}
+#podio strong{font:400 34px "Lilita One",sans-serif;color:var(--sol)}
+#podio .rei{font:400 clamp(34px,11vw,54px) "Lilita One",sans-serif;color:var(--sol);max-width:94%;overflow-wrap:anywhere}
+#podio .trofeu{font-size:72px}
+nav.fechado{display:none}
+body{max-width:600px}
+nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px}
+button{font:900 13px Nunito,sans-serif;background:var(--papel);color:var(--tinta);border:0;border-bottom:3px solid var(--sol);border-radius:8px;padding:6px}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #fff}
+.explode{position:absolute;z-index:4;pointer-events:none;font-size:34px;animation:explode 1s ease-out forwards}
+@keyframes explode{from{transform:scale(.3)}60%{transform:scale(1.8) rotate(20deg)}to{transform:translateY(-30px) scale(1);opacity:0}}
+.escudo b::after{content:'';position:absolute;inset:-5px;border:3px solid #7fe3ff;border-radius:50%;background:#7fe3ff33}
+.raia .corredor{z-index:2}
+#regras{background:var(--sol);text-align:center;padding:4px 6px;font-size:12px;font-weight:900;line-height:1.5}
+#regras span{white-space:nowrap;display:inline-block;margin:0 4px}
+</style>
+</head>
+<body>
+<header><h1>Corrida das Frutas</h1><div id="tempo">2:00</div><button onclick="document.querySelector('nav').classList.toggle('fechado')" aria-label="Mostrar ou esconder os botões de teste">🎮</button><button onclick="alternarVoz(this)" aria-label="Ligar ou desligar a narradora">🗣️</button><button onclick="alternarSom(this)" aria-label="Ligar ou desligar o som">🔊</button></header>
+<div id="aviso">Envie uma Rosa Branca para entrar na corrida!</div>
+<div id="regras"><span>🤍 Rosa branca: entrar</span><span>❤️ Curtir: andar</span><span>🌹 Rosa: empurrão</span><span>🫰 Coração: escudo</span><span>🕹️ GG: turbo</span><span>🍩 Rosca: ataca o líder</span><span>🌌 Galáxia: teleporte</span></div>
+<main id="pista"><div id="podio"></div></main>
+<nav>
+<button style="grid-column:1/-1" onclick="simular('rosa')">🤍 Rosa branca: entrar</button>
+<button onclick="simular('curtida')">❤️ Curtidas</button>
+<button onclick="simular('rosinha')">🌹 Rosa</button>
+<button onclick="simular('coracao')">🫰 Coração</button>
+<button onclick="simular('turbo')">🕹️ GG</button>
+<button onclick="simular('raio')">🍩 Rosca</button>
+<button onclick="simular('galaxia')">🌌 Galáxia</button>
+</nav>
+<script>
+const FRUTAS=['🍓','🍌','🍉','🍍','🍇','🍊','🥝','🍑'];
+const CORES=['#e8384f','#ffd23f','#2e9e44','#f2a20c','#7b3fb5','#ff7a1a','#8bbf2a','#ff9aa2'];
+function carro(i){return '<i>'+FRUTAS[i]+'</i><svg viewBox="0 0 56 38"><path d="M2 31V22Q4 17 14 17H40Q54 19 55 26V31Z" fill="'+CORES[i]+'" stroke="#2a1608" stroke-width="2"/>'+[14,43].map(x=>'<g class="roda"><circle cx="'+x+'" cy="31" r="6" fill="#2a1608"/><path d="M'+(x-4)+' 31h8M'+x+' 27v8" stroke="#fff6df" stroke-width="1.5"/></g>').join('')+'</svg>';}
+const NOMES=['@ana.silva','@joaozinho','@bia_ofc','@lucas.ff','@duda_s2','@pedrohp','@rafa.games','@lia_frutas','@davi07','@manu.cr','@theo_br','@caua.x'];
+let audio,mudo=false;
+function ligar(){audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();}
+function nota(f,ate,dur,quando=0,onda='square'){
+  const EFEITOS=false;
+  if(!EFEITOS||mudo||!audio)return;
+  const t=audio.currentTime+quando,o=audio.createOscillator(),g=audio.createGain();
+  o.type=onda;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(ate,t+dur);
+  g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur);
+}
+const SOM={
+  rosa:()=>{nota(520,520,.1);nota(780,780,.18,.1);},
+  curtida:()=>nota(600,900,.08,0,'triangle'),
+  turbo:()=>nota(120,900,.6,0,'sawtooth'),
+  raio:()=>{nota(1400,60,.4,0,'sawtooth');nota(90,40,.5,.1);},
+  vitoria:()=>[523,659,784,1047].forEach((f,i)=>nota(f,f,.25,i*.18))
+};
+function alternarSom(b){ligar();mudo=!mudo;b.textContent=mudo?'🔇':'🔊';}
+function bumbo(){
+  const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
+  o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);
+  g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2);
+}
+function chiado(freq,vol,dur){
+  const t=audio.currentTime,b=audio.createBuffer(1,audio.sampleRate*dur,audio.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+  s.buffer=b;f.type='highpass';f.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f).connect(g).connect(audio.destination);s.start(t);
+}
+let passo=0;
+setInterval(()=>{
+  if(mudo||!audio||audio.state!=='running')return;
+  if(passo%4===0||passo===14)bumbo();
+  if(passo%8===4)chiado(1500,.25,.15);
+  if(passo%2===0)chiado(7000,.08,.04);
+  passo=(passo+1)%16;
+},117);
+document.addEventListener('pointerdown',ligar);
+const pista=document.getElementById('pista'),podio=document.getElementById('podio'),aviso=document.getElementById('aviso');
+let corredores=[],fila=[],tempo=120,parado=false,n=0;
+
+for(let i=0;i<8;i++){const r=document.createElement('div');r.className='raia';r.innerHTML='<em>'+(i+1)+'</em><i class="chegada"></i>';pista.appendChild(r);}
+const raias=pista.querySelectorAll('.raia');
+pista.insertAdjacentHTML('beforeend','<span class="bandeira">🏁</span>');
+
+function entrar(nome){
+  if(corredores.some(c=>c.nome===nome)||fila.includes(nome))return;
+  if(parado||corredores.length>=8){fila.push(nome);aviso.textContent=nome+' entra na próxima corrida';return;}
+  const i=corredores.length,el=document.createElement('div');
+  el.className='corredor';el.innerHTML='<b></b><span></span>';
+  el.firstChild.innerHTML=carro(i);el.classList.add('novo');setTimeout(()=>el.classList.remove('novo'),600);el.lastChild.textContent=nome;
+  raias[i].appendChild(el);
+  pista.classList.add('correndo');
+  SOM.rosa();
+  corredores.push({nome,el,fruta:FRUTAS[i],pos:0,tonto:0});
+  aviso.textContent=nome+' entrou com '+FRUTAS[i];
+}
+function mover(c,d){
+  if(parado||Date.now()<c.tonto)return;
+  c.pos=Math.min(100,c.pos+d);
+  c.el.style.left='calc(4px + (100% - 76px) * '+c.pos/100+')';
+  if(c.pos>=100)terminar();
+}
+function efeito(c,emoji,qtd){
+  for(let i=0;i<qtd;i++){const s=document.createElement('span');s.className='explode';s.textContent=emoji;
+    s.style.left=Math.max(0,c.el.offsetLeft+(i%4)*22-20)+'px';s.style.top=Math.max(0,c.el.parentNode.offsetTop-10+(i%3)*14)+'px';s.style.animationDelay=i*.08+'s';
+    pista.appendChild(s);setTimeout(()=>s.remove(),2000);}
+}
+/* Porta de entrada: a ligação com a live vai chamar esta função */
+function evento(tipo,nome){
+  if(tipo==='rosa'){entrar(nome);return;}
+  if(parado)return;
+  const c=corredores.find(x=>x.nome===nome);
+  if(!c)return;
+  if(tipo==='curtida'){SOM.curtida();mover(c,2);}
+  if(tipo==='turbo'){SOM.turbo();c.el.classList.add('turbo');setTimeout(()=>c.el.classList.remove('turbo'),700);aviso.textContent='Turbo de '+nome+'!';mover(c,10);}
+  if(tipo==='rosinha'){SOM.curtida();aviso.textContent='🌹 '+nome+' deu um empurrão';efeito(c,'🌹',3);mover(c,5);}
+  if(tipo==='coracao'){SOM.rosa();aviso.textContent='🛡️ '+nome+' ganhou escudo por 8 segundos';efeito(c,'🫰',4);c.escudo=Date.now()+8000;c.el.classList.add('escudo');setTimeout(()=>{if(Date.now()>=c.escudo)c.el.classList.remove('escudo')},8100);mover(c,3);}
+  if(tipo==='galaxia'){SOM.turbo();SOM.vitoria();c.el.classList.add('turbo');setTimeout(()=>c.el.classList.remove('turbo'),1500);aviso.textContent='🌌 GALÁXIA! '+nome+' teleportou';efeito(c,'🌌',6);const topo=Math.max(...corredores.map(x=>x.pos));mover(c,Math.max(25,topo-c.pos+8));efeito(c,'✨',8);}
+  if(tipo==='raio'){
+    const lider=corredores.filter(x=>x!==c).sort((a,b)=>b.pos-a.pos)[0];
+    if(!lider)return;
+    SOM.raio();
+    if(Date.now()<lider.escudo){aviso.textContent='🛡️ '+lider.nome+' bloqueou a rosca';efeito(lider,'🛡️',3);return;}
+    efeito(lider,'🍩',5);lider.pos=Math.max(0,lider.pos-10);lider.el.style.left='calc(4px + (100% - 76px) * '+lider.pos/100+')';
+    lider.tonto=Date.now()+3000;lider.el.classList.add('tonto');
+    setTimeout(()=>lider.el.classList.remove('tonto'),3000);
+    aviso.textContent='🍩 '+nome+' jogou '+lider.nome+' para trás';
+  }
+}
+function simular(tipo){
+  if(tipo==='rosa'){evento(tipo,NOMES[n++%NOMES.length]);return;}
+  if(!corredores.length){aviso.textContent='Toque em Rosa branca primeiro';return;}
+  evento(tipo,corredores[Math.floor(Math.random()*corredores.length)].nome);
+}
+function terminar(){
+  parado=true;
+  SOM.vitoria();
+  pista.classList.remove('correndo');
+  const ordem=[...corredores].sort((a,b)=>b.pos-a.pos).slice(0,3);
+  const campeao=ordem[0];
+  podio.innerHTML='<div class="trofeu">🏆</div><strong>Campeão</strong>';
+  ordem.forEach((c,i)=>{const d=document.createElement('div');d.textContent=i?['🥈','🥉'][i-1]+' '+c.fruta+' '+c.nome:c.nome;if(c===campeao)d.className='rei';podio.appendChild(d);});
+  for(let i=0;i<24;i++){const f=document.createElement('span');f.className='confete';f.textContent=FRUTAS[i%8];f.style.left=(i*37%95)+'%';f.style.animationDelay=(i%8)*.3+'s';podio.appendChild(f);}
+  podio.style.display='flex';
+  setTimeout(recomecar,6000);
+}
+function recomecar(){
+  corredores.forEach(c=>c.el.remove());corredores=[];tempo=120;parado=false;podio.style.display='none';
+  aviso.textContent='Envie uma Rosa Branca para entrar na corrida!';
+  fila.splice(0,8).forEach(entrar);
+}
+setInterval(()=>{
+  if(parado||!corredores.length)return;
+  tempo--;
+  document.getElementById('tempo').textContent=Math.floor(tempo/60)+':'+String(tempo%60).padStart(2,'0');
+  if(tempo<=0)terminar();
+},1000);
+</script>
+<script>
+document.querySelector('nav').classList.add('fechado');
+function ligarServidor(){
+  const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.aviso)aviso.textContent=d.aviso;else evento(d.tipo,d.nome);};
+  ws.onclose=()=>setTimeout(ligarServidor,3000);
+}
+ligarServidor();
+</script>
+<script>
+/* Narradora: voz do próprio aparelho, frases prontas */
+let narrar=true;
+function falar(texto,importante){
+  if(!narrar||!window.speechSynthesis)return;
+  if(importante)speechSynthesis.cancel();else if(speechSynthesis.speaking)return;
+  const u=new SpeechSynthesisUtterance(texto.replace(/ entrou com .*/,' entrou na corrida').replace(/[^\p{L}\p{N}\s!?,]/gu,' '));
+  u.lang='pt-BR';u.rate=1.1;speechSynthesis.speak(u);
+}
+new MutationObserver(()=>{const t=aviso.textContent;if(!/conex|sem efeito|desconectou|primeiro/i.test(t))falar(t);}).observe(aviso,{childList:true});
+new MutationObserver(()=>{const r=podio.querySelector('.rei');if(podio.style.display==='flex'&&r)falar('Temos um campeão! Parabéns, '+r.textContent,true);}).observe(podio,{attributes:true,attributeFilter:['style']});
+document.addEventListener('pointerdown',()=>falar('Narradora ligada'),{once:true});
+function alternarVoz(b){narrar=!narrar;b.textContent=narrar?'🗣️':'🤐';if(!narrar&&window.speechSynthesis)speechSynthesis.cancel();}
+</script>
+</body>
+</html>
